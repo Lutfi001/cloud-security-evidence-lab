@@ -29,3 +29,17 @@ The newest eligible record wins. A later timestamp outside the window cannot cer
 This check supports evidence review for continuous monitoring (NIST SP 800-53 CA-7). It assumes an authoritative inventory and UTC timestamps. A fresh record does not establish its authenticity or the effectiveness of a control.
 
 [Explore the related evidence lab](https://mustafalutfi.com/lab/) for interactive coverage, configuration and remediation examples.
+
+## Did the record change?
+
+Run `node --test` to exercise the freshness and integrity checks. The receipt holds only a SHA-256 fingerprint of the exact bytes. A different newline changes the result.
+
+```js
+import { collectReceipt, verifyEvidence } from './receipt.mjs';
+const sample = new TextEncoder().encode('fictional observation');
+const receipt = await collectReceipt(sample);
+const result = await verifyEvidence(sample, receipt?.input_sha256);
+console.log(result.status);
+```
+
+This round trip illustrates the API. In a review, obtain the reference from an independently protected source. A replacement record and replacement reference can agree. MATCH confirms byte agreement only. CHANGED requires investigation. UNKNOWN means a valid comparison was unavailable. Use nonempty byte arrays up to 1 MiB. Keep sensitive inputs and fingerprints private. This example provides no signature, custody, timestamp or retention guarantee.
